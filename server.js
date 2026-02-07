@@ -29,8 +29,17 @@ const server = http.createServer((req, res) => {
 
   fs.readFile(path.join(__dirname, filePath), (err, content) => {
     if (err) {
-      res.writeHead(404);
-      res.end('Sorry, we couldn\'t find that!');
+      // Serve the custom 404 page
+      fs.readFile(path.join(__dirname, 'public', '404.html'), (err404, content404) => {
+        if (err404) {
+          // Fallback if 404.html is not found
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          res.end('Sorry, we couldn\'t find that!');
+        } else {
+          res.writeHead(404, { 'Content-Type': 'text/html' });
+          res.end(content404);
+        }
+      });
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
       res.end(content);
