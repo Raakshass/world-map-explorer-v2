@@ -1,0 +1,38 @@
+# World Map Explorer v2 - Docker Compose
+# Copyright (c) 2023-25 Zendalona
+# This software is licensed under the GPL-3.0 License.
+
+services:
+  world-map-explorer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: world-map-explorer
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Development configuration
+  world-map-explorer-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: world-map-explorer-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev
+    command: ["node", "server.js"]
