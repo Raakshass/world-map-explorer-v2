@@ -12,6 +12,7 @@ import { fetchCurrentLocation } from '../services/current-location.js';
 import { closeSearchResultsOnClickOutside } from '../utils/general-events.js';
 import { closeSound } from '../utils/sounds.js';
 import { map } from '../components/map.js';
+import { toggleBookmarksPanel } from '../components/Bookmarks/bookmarks-ui.js';
 
 
 
@@ -33,43 +34,50 @@ let minusIcon = document
 
 
 
-export function addListenerstoUI(){
-  
-layersBtn.addEventListener('click', function () {
-  layersDropdown.style.display =
-    layersDropdown.style.display === 'block' ? 'none' : 'block';
-});
+export function addListenerstoUI() {
 
-locationArrow.addEventListener('click', fetchCurrentLocation);
+  layersBtn.addEventListener('click', function () {
+    layersDropdown.style.display =
+      layersDropdown.style.display === 'block' ? 'none' : 'block';
+  });
 
-plusIcon.addEventListener('click', function () {
-  map.zoomIn();
-});
+  locationArrow.addEventListener('click', fetchCurrentLocation);
 
-minusIcon.addEventListener('click', function () {
-  map.zoomOut();
-});
+  plusIcon.addEventListener('click', function () {
+    map.zoomIn();
+  });
 
-document.getElementById('search-input').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
+  minusIcon.addEventListener('click', function () {
+    map.zoomOut();
+  });
+
+  document.getElementById('search-input').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      onSubmitonMainSearchBar();
+    }
+  });
+  document.getElementById('searchbutton').addEventListener('click', function (e) {
     onSubmitonMainSearchBar();
+  });
+
+  // Bookmark button - opens bookmarks panel
+  const bookmarkBtn = document.getElementById('bookmark-btn');
+  if (bookmarkBtn) {
+    bookmarkBtn.addEventListener('click', toggleBookmarksPanel);
   }
-});
-document.getElementById('searchbutton').addEventListener('click', function (e) {
-  onSubmitonMainSearchBar();
-});
-document.addEventListener('click', closeSearchResultsOnClickOutside);
+
+  document.addEventListener('click', closeSearchResultsOnClickOutside);
 
 
-detailsCloseButton.addEventListener('click', function () {
-  closeSound.play()
-  document.getElementById("searchdetails").style.display = "none";
-  if (geoLayer != null) {
-    geoLayer.remove();
-  }
-  marker.clearGeoJson();
-  cancelShowPlaceDetails()
-})
+  detailsCloseButton.addEventListener('click', function () {
+    closeSound.play()
+    document.getElementById("searchdetails").style.display = "none";
+    if (geoLayer != null) {
+      geoLayer.remove();
+    }
+    marker.clearGeoJson();
+    cancelShowPlaceDetails()
+  })
 
 
 
